@@ -19,7 +19,7 @@ torchvision fetches `EuroSAT.zip` (the RGB version) from the TorchGeo mirror on 
 - `deep_learning.ipynb`: the full workflow, from loading and inspecting the data to training, evaluation and error analysis
 - `module_summary.pdf`: the written report with citations, in APA 7 student-paper layout
 - `module_summary.docx`: Word version of the same report
-- `report/`: the report text (`report_content.py`) and the script that builds the PDF and Word files (`.venv/bin/python report/apa_report.py .`)
+- `report/`: the report text (`report_content.py`) and the course APA 7 template, and the script that fills the template and exports the PDF with Pages on macOS (`.venv/bin/python report/apa_report.py .`)
 - `figures/`: figures saved by the notebook
 - `results/`: metrics and training histories saved by the notebook (CSV/JSON)
 - `requirements.txt`: exact package versions (`pip freeze`)

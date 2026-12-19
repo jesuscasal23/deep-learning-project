@@ -1,0 +1,20 @@
+{
+  "device": "mps",
+  "torch": "2.16.0",
+  "n_images": 27000,
+  "n_duplicates": 0,
+  "split": {
+    "train": 18900,
+    "val": 4050,
+    "test": 4050
+  },
+  "n_params": 1075098,
+  "epochs": 15,
+  "batch_size": 128,
+  "lr": 0.001,
+  "seeds": [
+    0,
+    1,
+    2
+  ]
+}

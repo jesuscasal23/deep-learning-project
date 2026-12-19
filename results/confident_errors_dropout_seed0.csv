@@ -1,0 +1,13 @@
+file,true,predicted,confidence
+Residential_82.jpg,Residential,Industrial,1.0
+Highway_2177.jpg,Highway,PermanentCrop,1.0
+Residential_2496.jpg,Residential,Industrial,0.999
+HerbaceousVegetation_1251.jpg,HerbaceousVegetation,Industrial,0.999
+Highway_1708.jpg,Highway,Industrial,0.999
+River_228.jpg,River,AnnualCrop,0.998
+Highway_2221.jpg,Highway,River,0.997
+Residential_1601.jpg,Residential,PermanentCrop,0.997
+AnnualCrop_1355.jpg,AnnualCrop,PermanentCrop,0.996
+PermanentCrop_551.jpg,PermanentCrop,AnnualCrop,0.995
+Highway_2437.jpg,Highway,River,0.995
+Highway_207.jpg,Highway,PermanentCrop,0.994

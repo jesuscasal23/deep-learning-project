@@ -47,8 +47,9 @@ P("<b>Why a CNN.</b> In a convolutional layer, each unit is connected only to a 
   "When such layers are stacked, they build a hierarchy that goes from edges and colours up to larger patterns (LeCun "
   "et al., 2015). This fits land-use images well. A field pattern, a roof grid or a road means the same thing "
   "wherever it appears in the patch.")
-P("Recurrent networks and Transformers are designed for sequences. They offer no advantage on small, fixed-size "
-  "images like these. I also kept the network small on purpose. That way each run took about two minutes on a laptop "
+P("Recurrent networks process their input one step at a time, which suits sequences such as text and speech "
+  "(LeCun et al., 2015). Transformers were also first developed for sequences. Neither offers an advantage on small, "
+  "fixed-size images like these. I also kept the network small on purpose. That way each run took about two minutes on a laptop "
   "GPU, and both configurations could be trained three times.")
 P("<b>Layers and training choices.</b> Batch normalisation standardises the inputs of each layer within a "
   "mini-batch. This allows higher learning rates and makes training less sensitive to the initial weights (Ioffe "
@@ -70,7 +71,7 @@ P("The experiment changed exactly one setting: the dropout probability in the cl
   "that it works like averaging many smaller networks. They also found <i>p</i> = 0.5 to be a good default for hidden "
   "units. In both models, the dropout layers sit before the 4,096 → 256 layer and before the output layer. In the "
   "baseline they are present but do nothing. So the two models have identical layers and parameter counts.")
-P("Why is this a meaningful comparison? Because the baseline showed the exact problem that dropout is meant to fix. "
+P("This is a meaningful comparison because the baseline showed the exact problem that dropout is meant to fix. "
   "By epoch 15 its training accuracy was 97–98%. Its validation accuracy, however, stayed at 88.5–90.6%, and its "
   "validation loss stopped improving after epoch 9–12. Since almost all parameters sit in the fully connected layer, "
   "that is where I applied dropout.")
@@ -101,10 +102,10 @@ table(1, "Test-Set Results for Both Configurations (Mean of Three Seeds)", [
 P("Dropout did, however, change <i>how</i> the network learned (Figure 2). The baseline is a clear example of "
   "overfitting. Its mean training loss fell from 0.56 to 0.07. Its validation loss, though, was lowest (0.31–0.35) at "
   "epochs 9–12 and was higher again at epoch 15. Meanwhile, the gap between validation and training loss grew almost "
-  "in a straight line, up to 0.30. With dropout, the gap was 0.12 at epoch 15, which is about 60% smaller. Training "
-  "accuracy also stayed at 92.7%.")
+  "in a straight line, up to 0.30. With dropout, the gap was 0.12 at epoch 15, which is about 60% smaller, and "
+  "training accuracy ended at 92.7% instead of 97.6%.")
 P("The price is slower learning. For the first eight epochs, the dropout model's mean validation accuracy was "
-  "1.7–4.0 points lower, and its validation loss was still falling at epoch 15. So, under a fixed budget of 15 epochs, "
+  "1.7–4.0 points lower, and its validation loss reached its lowest point only at epochs 13–15, so it had probably not converged. So, under a fixed budget of 15 epochs, "
   "dropout traded overfitting for slower learning rather than for extra accuracy. With more epochs the regularised "
   "model might pull ahead, but this experiment did not test that.")
 figure("fig3_learning_curves.png", 2, "Loss, Validation Accuracy and Generalisation Gap per Epoch", 6.5,
@@ -171,8 +172,8 @@ P("A second, concrete risk comes from the error pattern measured here. The most 
   "some of their mistakes with near-100% confidence. Imagine a model like this being used to check farmers' declared "
   "land use, for example for subsidy payments. A confident wrong label could then trigger a penalty for a farmer who "
   "did nothing wrong.")
-P("Any such use would need three things. First, human review of flagged cases. Second, calibrated confidence scores. "
-  "Third, clear documentation of where the training data comes from and what it covers, as proposed with datasheets "
+P("Any such use would need three things: human review of flagged cases, calibrated confidence scores, and "
+  "clear documentation of where the training data comes from and what it covers, as proposed with datasheets "
   "for datasets (Gebru et al., 2021). At 10 m per pixel, the images cannot identify individual people. So direct "
   "personal surveillance is not a realistic risk of this particular model.")
 
@@ -185,8 +186,7 @@ P("Several next steps follow directly from the results. (1) <b>Longer training w
   "would add training variety at no labelling cost. I would test this as its own controlled experiment. (3) <b>More "
   "spectral information and transfer learning</b>: use all 13 Sentinel-2 bands, which separate vegetation types better "
   "than RGB. Another option is to fine-tune a network pretrained on a large image collection, as Helber et al. (2019) "
-  "did.")
-P("(4) <b>More reliable evaluation</b>: use five or more seeds, or cross-validation, so that differences of half a "
+  "did. (4) <b>More reliable evaluation</b>: use five or more seeds, or cross-validation, so that differences of half a "
   "percentage point can be judged. (5) <b>Calibration</b>: apply temperature scaling after training. Guo et al. (2017) "
   "found this simple fix effective. Calibration should also be reported alongside accuracy. (6) <b>Wider and richer "
   "labels</b>: test on images from outside Europe before any use there. Also allow several labels per patch for mixed "

@@ -11,7 +11,7 @@ project = Path(sys.argv[1])
 FIG_DIR = project / "figures"
 
 TITLE = "Does Dropout Help? Classifying Land Use in Satellite Images With a Convolutional Neural Network"
-TITLE_PAGE = ["Jesus Casal", "AI Mastery Capstone", "Project 4: Deep Learning Systems", "December 19, 2026"]
+TITLE_PAGE = ["Jesus Casal", "AI Mastery Capstone", "Project 4: Deep Learning Systems", "December 21, 2026"]
 MINOR = {"a", "an", "the", "and", "or", "of", "to", "by", "for", "in", "on", "vs."}
 
 # ---------------------------------------------------------------- content model

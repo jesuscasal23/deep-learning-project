@@ -9,9 +9,10 @@ P("Report Overview", "h1")
 P("This project trains a deep learning model to recognise land use in satellite images: the model looks at a small "
   "Sentinel-2 image patch and decides whether it shows, for example, a forest, a highway, a river or a residential "
   "area. The data is the RGB version of the <i>EuroSAT</i> dataset (Helber et al., 2019), with 27,000 labelled images "
-  "in 10 classes. The model is a <b>convolutional neural network (CNN)</b> built in PyTorch, and the controlled "
-  "experiment asks one question: does adding dropout to the network's classifier reduce overfitting and improve "
-  "accuracy?")
+  "in 10 classes. The model is a <b>convolutional neural network (CNN)</b>, a type of network well suited to images, "
+  "built in PyTorch. Such networks can overfit, which means they memorise their training images instead of learning "
+  "patterns that also work on new ones, so the experiment asks one question: does dropout, which randomly switches "
+  "off parts of the network during training, reduce overfitting and improve accuracy (Srivastava et al., 2014)?")
 
 # ---------- Dataset and Task Description ----------
 P("Dataset and Task Description", "h1")
@@ -49,7 +50,7 @@ P("<b>Why a CNN.</b> In a convolutional layer, each unit is connected only to a 
   "wherever it appears in the patch.")
 P("Recurrent networks process their input one step at a time, which suits sequences such as text and speech "
   "(LeCun et al., 2015). Transformers were also first developed for sequences. Neither offers an advantage on small, "
-  "fixed-size images like these. I also kept the network small on purpose. That way each run took about two minutes on a laptop "
+  "fixed-size images like these. I also kept the network small on purpose. That way each run took less than two minutes on a laptop "
   "GPU, and both configurations could be trained three times.")
 P("<b>Layers and training choices.</b> Batch normalisation standardises the inputs of each layer within a "
   "mini-batch. This allows higher learning rates and makes training less sensitive to the initial weights (Ioffe "
@@ -83,11 +84,8 @@ P("Everything else was held constant: data split, preprocessing, architecture, l
 
 # ---------- Results and Interpretation ----------
 P("Results and Interpretation", "h1")
-P("Table 1 summarises the test results. In accuracy, the two configurations are practically equal: 90.50% for the "
-  "baseline and 90.75% with dropout. The per-seed differences were +0.07, −0.32 and +0.99 percentage points. So the "
-  "mean gain of 0.25 points is smaller than the variation between seeds (standard deviations of 0.66 and 1.11 points). "
-  "Three seeds are not enough to show that dropout improves accuracy here. The honest conclusion is that it did not "
-  "change accuracy in any reliable way. Macro F1, which weights every class equally, tells the same story.")
+P("This section answers five questions, starting with the two from the overview. Table 1 summarises the test results "
+  "they refer to.")
 table(1, "Test-Set Results for Both Configurations (Mean of Three Seeds)", [
     ["Metric", "Baseline (p = 0.0)", "Dropout (p = 0.5)"],
     ["Test accuracy (SD)", "90.50% (0.66)", "90.75% (1.11)"],
@@ -99,60 +97,79 @@ table(1, "Test-Set Results for Both Configurations (Mean of Three Seeds)", [
     ["Epoch with best validation accuracy", "12.3", "14.0"],
 ], "Test set of 4,050 images. Expected calibration error uses 15 confidence bins. Produced in deep_learning.ipynb.",
     [3.1, 1.6, 1.6])
-P("Dropout did, however, change <i>how</i> the network learned (Figure 2). The baseline is a clear example of "
-  "overfitting. Its mean training loss fell from 0.56 to 0.07. Its validation loss, though, was lowest (0.31–0.35) at "
-  "epochs 9–12 and was higher again at epoch 15. Meanwhile, the gap between validation and training loss grew almost "
-  "in a straight line, up to 0.30. With dropout, the gap was 0.12 at epoch 15, which is about 60% smaller, and "
-  "training accuracy ended at 92.7% instead of 97.6%.")
-P("The price is slower learning. For the first eight epochs, the dropout model's mean validation accuracy was "
-  "1.7–4.0 points lower, and its validation loss reached its lowest point only at epochs 13–15, so it had probably not converged. So, under a fixed budget of 15 epochs, "
-  "dropout traded overfitting for slower learning rather than for extra accuracy. With more epochs the regularised "
-  "model might pull ahead, but this experiment did not test that.")
-figure("fig3_learning_curves.png", 2, "Loss, Validation Accuracy and Generalisation Gap per Epoch", 6.5,
-       "Lines show the mean of three seeds and shaded bands the range between seeds. Produced in deep_learning.ipynb.")
-P("A second observation is that training was unstable in both models. Validation accuracy sometimes fell sharply for "
+P("Does dropout improve accuracy?", "h2")
+P("Not reliably. The two configurations are practically equal: 90.50% for the baseline and 90.75% with dropout. The "
+  "per-seed differences were +0.07, −0.32 and +0.99 percentage points. So the mean gain of 0.25 points is smaller than "
+  "the variation between seeds (standard deviations of 0.66 and 1.11 points). Three seeds are not enough to show that "
+  "dropout improves accuracy here. Macro F1, which weights every class equally, tells the same story.")
+P("Does dropout reduce overfitting?", "h2")
+P("Yes, but the network learned more slowly. Figure 2 shows whether each model is memorising. Loss measures how wrong a "
+  "model is, so lower is better. When the loss on the training images keeps falling but the loss on new images (the "
+  "validation loss) stops improving, the model is memorising. The shaded space between the two lines shows how strong "
+  "this effect is.")
+P("The baseline is a clear example of overfitting. Its mean training loss fell from 0.56 to 0.07. Its validation loss, "
+  "though, was lowest (0.31–0.35, depending on the seed) at epochs 9–12 and was higher again at epoch 15. Meanwhile, "
+  "the gap between validation and training loss grew almost in a straight line, up to 0.30. With dropout, the gap was "
+  "0.12 at epoch 15, which is about 60% smaller, and training accuracy ended at 92.7% instead of 97.6%.")
+P("The price is slower learning. Figure 3 shows how often each model was right on the validation images after each "
+  "epoch. For the first eight epochs, the dropout model's mean validation accuracy was 1.7–4.0 points lower. After "
+  "that, the two lines stay close together. The dropout model's validation loss reached its lowest point only at "
+  "epochs 13–15, so it had probably not converged. So, under a fixed budget of 15 epochs, dropout traded overfitting "
+  "for slower learning rather than for extra accuracy. With more epochs the regularised model might pull ahead, but "
+  "this experiment did not test that.")
+figure("fig3_loss_curves.png", 2, "Training and Validation Loss per Epoch, Without and With Dropout", 6.5,
+       "Lines show the mean of three seeds. Produced in deep_learning.ipynb.")
+figure("fig4_validation_accuracy.png", 3, "Validation Accuracy per Epoch, Without and With Dropout", 6.5,
+       "Lines: mean of three seeds; bands: range. Produced in deep_learning.ipynb.")
+P("Was training stable?", "h2")
+P("No, in neither model. Validation accuracy sometimes fell sharply for "
   "a single epoch. For example, it dropped from 0.863 to 0.829 at epoch 12 for the baseline with seed 0, and from "
   "0.872 to 0.811 at epoch 14 for the dropout model with seed 0. Training loss jumped in the same epochs (baseline, "
   "seed 0: from 0.156 to 0.297). So these spikes are most likely optimisation noise (a constant learning rate and "
   "noisy mini-batches), not overfitting. Because of them, the final epoch is not a reliable model. Choosing the best "
   "validation epoch mattered for both configurations.")
-P("The clearest practical difference is in confidence. A model is well calibrated when its predicted probability "
+P("Does the model know when it might be wrong?", "h2")
+P("The dropout model does so better, and this is the clearest practical difference between the two. A model is well calibrated when its predicted probability "
   "matches how often it is right. Modern deep networks tend to be over-confident (Guo et al., 2017). With dropout, the "
   "expected calibration error fell from 0.035 to 0.021, and the average confidence on wrong answers fell from 0.76 to "
   "0.69. Put simply for a non-technical reader: both models get about 9 out of 10 images right. But when the dropout "
   "model is wrong, it is less sure of itself. That makes its confidence a more useful signal for deciding which images "
   "a person should check.")
-P("<b>Error cases.</b> Errors are concentrated in a few class pairs. Take the five most frequent confusions across the "
-  "six models, such as <i>PermanentCrop</i> predicted as <i>HerbaceousVegetation</i> and <i>River</i> predicted as "
-  "<i>Highway</i>. Together they account for about 31% of all errors. They involve either vegetation classes that "
-  "differ only in fine texture, or thin linear structures crossing fields.")
-P("Equal accuracy also hid different behaviour (Figure 3). Both seed-0 models scored 89.8%. But the baseline labelled "
-  "38 <i>Industrial</i> images as <i>Residential</i>, against 2 for the dropout model. The dropout model, in turn, "
+P("Which images does the model get wrong?", "h2")
+P("Mostly images from classes that look alike. Figure 4 counts the eight most common mistakes across the six models. "
+  "For example, 149 times a <i>River</i> image was labelled as <i>Highway</i>. The five most common mistakes "
+  "account for about 31% of all errors. They involve either vegetation classes that differ only in fine texture, or "
+  "thin linear structures crossing fields.")
+figure("fig7_common_mistakes.png", 4, "The Eight Most Common Mistakes Across All Six Models", 6.5,
+       "Each label reads true class → predicted class. Produced in deep_learning.ipynb.")
+P("Equal accuracy also hid different behaviour. Both seed-0 models scored 89.8%. But the baseline labelled 38 "
+  "<i>Industrial</i> images as <i>Residential</i>, against 2 for the dropout model. The dropout model, in turn, "
   "labelled 46 <i>Highway</i> images as <i>PermanentCrop</i>, against 24 for the baseline. Only 242 test images were "
-  "wrong for both models.")
-figure("fig5_confusion_matrices.png", 3, "Test-Set Confusion Matrices of the Seed-0 Models", 6.5,
-       "Rows are true classes and columns predicted classes; cells are image counts. Produced in deep_learning.ipynb.")
-P("Figure 4 shows the dropout model's most confident mistakes. All of them were made with at least 99% confidence. "
+  "wrong for both models. The full confusion matrices of both models are in the notebook.")
+P("Figure 5 shows the dropout model's most confident mistakes. All of them were made with at least 99% confidence. "
   "Several of these images contain more than one land use. One shows a motorway passing industrial buildings: it is "
   "labelled <i>Highway</i> but predicted <i>Industrial</i>. Another shows a narrow river between farm fields (" +
   C("River_228.jpg") + "): it is labelled <i>River</i> but predicted <i>AnnualCrop</i>. EuroSAT gives each patch a "
   "single label. So some of these \"errors\" are reasonable answers to an ambiguous image. Dropout lowered the average "
   "confidence on errors, but it did not remove these near-certain mistakes.")
-figure("fig6_confident_errors.png", 4, "The Twelve Most Confident Mistakes of the Dropout Model (Seed 0)", 6.5)
+figure("fig8_confident_errors.png", 5, "The Twelve Most Confident Mistakes of the Dropout Model (Seed 0)", 6.5)
 
 # ---------- Limitations and Risks ----------
 P("Limitations and Risks", "h1")
 P("<b>Evaluation.</b> All runs share one train/validation/test split, and each configuration was trained only three "
   "times. The differences are a fraction of a percentage point, and the seed spreads go up to 1.1 points. So the "
   "accuracy comparison is inconclusive rather than negative. The fixed budget of 15 epochs also favours the "
-  "faster-learning baseline, because the dropout model had not converged. Two complete runs of the notebook on the "
+  "faster-learning baseline, because the dropout model had probably not converged. Two complete runs of the notebook on the "
   "same machine gave identical metrics. On other hardware (CPU or an NVIDIA GPU), however, the numbers will differ "
   "slightly.")
 P("<b>Dataset.</b> EuroSAT covers only European landscapes. The reported accuracy therefore says nothing about farms, "
   "cities or rivers elsewhere in the world. Each patch has one label, even when it contains several land uses. This "
-  "creates label noise, and it also penalises sensible predictions, as the confident errors in Figure 4 show. I used "
+  "creates label noise, and it also penalises sensible predictions, as the confident errors in Figure 5 show. I used "
   "only the three visible colour bands, while Sentinel-2 records 13 spectral bands. Helber et al. (2019) also report "
   "clearly higher accuracy with deeper networks pretrained on large image collections.")
+P("My earlier project on bank calls showed a similar limit: its recall fell from 0.613 to 0.331 when the model was "
+  "tested on later calls. There the data changed over time; here it could change with the region. In both cases, a "
+  "good test score only holds for data that resembles the training data.")
 P("<b>Architecture and training.</b> The CNN is deliberately small. It was trained from scratch, without data "
   "augmentation or a learning-rate schedule. The single-epoch loss spikes show that the optimisation itself was noisy. "
   "Some of the remaining 9–10% error may come from this, rather than from the limits of the data.")
@@ -170,27 +187,24 @@ P("Satellite-based land-use classification is used more and more to measure agri
 P("A second, concrete risk comes from the error pattern measured here. The most common confusions are between "
   "agricultural classes (<i>PermanentCrop</i>, <i>AnnualCrop</i>, <i>HerbaceousVegetation</i>). The models also make "
   "some of their mistakes with near-100% confidence. Imagine a model like this being used to check farmers' declared "
-  "land use, for example for subsidy payments. A confident wrong label could then trigger a penalty for a farmer who "
-  "did nothing wrong.")
+  "land use, for example for subsidy payments. A confident wrong label could then penalise an innocent farmer.")
 P("Any such use would need three things: human review of flagged cases, calibrated confidence scores, and "
   "clear documentation of where the training data comes from and what it covers, as proposed with datasheets "
-  "for datasets (Gebru et al., 2021). At 10 m per pixel, the images cannot identify individual people. So direct "
-  "personal surveillance is not a realistic risk of this particular model.")
+  "for datasets (Gebru et al., 2021). At 10 m per pixel, the images cannot identify individual people. So personal surveillance is not a realistic risk.")
 
 # ---------- Future Improvements ----------
 P("Future Improvements", "h1")
-P("Several next steps follow directly from the results. (1) <b>Longer training with a learning-rate schedule</b>: "
+P("The results suggest six next steps. (1) <b>Longer training with a learning-rate schedule</b>: "
   "train both configurations until validation loss stops improving, and lower the learning rate over time. This should "
   "reduce the loss spikes. It would also show whether dropout gains accuracy once it has converged. (2) <b>Data "
   "augmentation</b>: overhead images have no natural \"up\", so flips and 90° rotations keep the label the same. They "
-  "would add training variety at no labelling cost. I would test this as its own controlled experiment. (3) <b>More "
+  "would add training variety at no labelling cost. (3) <b>More "
   "spectral information and transfer learning</b>: use all 13 Sentinel-2 bands, which separate vegetation types better "
-  "than RGB. Another option is to fine-tune a network pretrained on a large image collection, as Helber et al. (2019) "
+  "than RGB. Or fine-tune a network pretrained on a large image collection, as Helber et al. (2019) "
   "did. (4) <b>More reliable evaluation</b>: use five or more seeds, or cross-validation, so that differences of half a "
   "percentage point can be judged. (5) <b>Calibration</b>: apply temperature scaling after training. Guo et al. (2017) "
   "found this simple fix effective. Calibration should also be reported alongside accuracy. (6) <b>Wider and richer "
-  "labels</b>: test on images from outside Europe before any use there. Also allow several labels per patch for mixed "
-  "scenes.")
+  "labels</b>: test on images from outside Europe before any use there, and allow several labels per patch.")
 
 # ---------- References ----------
 page_break()

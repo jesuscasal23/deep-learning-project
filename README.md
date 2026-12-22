@@ -32,4 +32,4 @@ python3.15 -m venv .venv
 .venv/bin/jupyter notebook deep_learning.ipynb
 ```
 
-Then choose **Kernel → Restart Kernel and Run All Cells**. A full run trains six models and takes about 12–15 minutes on an Apple M-series GPU (MPS); it also runs on CUDA or, more slowly, on the CPU. Built and tested with Python 3.15 and PyTorch 2.16.
+Then choose **Kernel → Restart Kernel and Run All Cells**. A full run trains six models and takes about 8–15 minutes on an Apple M-series GPU (MPS); it also runs on CUDA or, more slowly, on the CPU. Built and tested with Python 3.15 and PyTorch 2.16.
